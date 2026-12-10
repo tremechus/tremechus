@@ -41,8 +41,15 @@ export const profile = {
         'AI-accelerated engineering',
     ],
 
-    // Career entries for the right-hand track of the timeline.
-    // { year, title, org, detail }  (org and detail are optional)
+    // The Timeline section: one entry per role, plus education. Listed in any
+    // order; the page sorts them newest first by `year`. To add one, copy:
+    //
+    //     {
+    //         year: 2020,                       // start year, shown on the line
+    //         title: 'Role or degree',
+    //         org: 'Company · 2020 – 2022',     // optional
+    //         detail: 'One line on what you did.', // optional
+    //     },
     career: [
         {
             year: 2022,
@@ -73,6 +80,11 @@ export const profile = {
             title: 'Software Developer',
             org: 'Trilogy, DMI, Voyant, Interwoven · 1998 – 2010',
             detail: 'Full-stack web and enterprise software.',
+        },
+        {
+            year: 1994,
+            title: 'BS in Computer Science, Math Minor',
+            org: 'University of Arizona · 1994 – 1998',
         },
     ],
 };

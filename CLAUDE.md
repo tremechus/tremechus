@@ -1,0 +1,48 @@
+# tremech.us
+
+Trevor Croft's personal site: React + Vite, deployed to GitHub Pages on every
+push to `main`. See README.md for commands.
+
+## Where content lives
+
+All words on the page come from two data files. Change content there, not in
+components.
+
+- `src/data/accomplishments.js`: the Accomplishments bookshelf. `shelves` is a
+  list of `{ label, books }`; each book is one accomplishment. The template and
+  field notes are at the top of the file. `bookKinds` holds the legend and
+  labels for the three kinds of book.
+- `src/data/profile.js`: name, headline, bio, focus areas, links, hidden GitHub
+  repos, and `career` (the Timeline section, sorted by year on the page).
+
+After any content change, run `npm run check`. It fails on unknown fields,
+missing `spine`/`title`, bad `kind` or `size`, and duplicate spines on a shelf.
+The build runs it too.
+
+## Writing books
+
+- `spine`: short, under ~18 characters ("40x queue", "0 → 50k users").
+  Long spines still fit (the book grows taller) but look odd.
+- `kind`: `hand` = built by hand (green), `ai` = AI-amplified (blue),
+  `arc` = built by hand, then amplified with AI (green-to-blue). An `arc` book
+  should have `ai` text describing the AI chapter.
+- `size`: 1 to 3, spine thickness. Use 3 for the biggest work.
+- `result`: lead with a number and its baseline when there is one.
+- Accomplishments from employers describe patterns and outcomes, not
+  proprietary internals.
+
+## Sources
+
+- Resume content lives in `../resume` (`content.toml`, output in `output/`).
+  It is the source for most accomplishments and the Timeline.
+- Never read Reflex, Inc. repositories for details (see the global rules);
+  Trevor supplies those details directly.
+
+## Code map
+
+- `src/components/Bookshelf.jsx`: shelves, spines, and the open/close animation
+  (timings are constants at the top).
+- `src/components/Timeline.jsx`: the Timeline section.
+- `src/data/checkContent.js` and `scripts/check-content.js`: the content check.
+- `src/styles/App.css`: all styles, one block per section.
+- `src/backgrounds/`: background effects; `Sparks.jsx` lists which elements spark.

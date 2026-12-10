@@ -1,0 +1,109 @@
+// Checks the site's content files for mistakes: typos in field names, missing
+// required fields, bad values. Used by `npm run check` (and so every build) and
+// by the browser console during `npm run dev`.
+//
+// Returns { errors, warnings }, each a list of readable messages. Errors fail
+// the build; warnings are just worth a look.
+
+import { shelves, bookKinds } from './accomplishments.js';
+import { profile } from './profile.js';
+
+const BOOK_FIELDS = ['spine', 'title', 'kind', 'size', 'problem', 'built', 'result', 'ai', 'tags'];
+const SHELF_FIELDS = ['label', 'books'];
+const CAREER_FIELDS = ['year', 'title', 'org', 'detail'];
+const LONG_SPINE = 22;
+
+export function checkContent() {
+    const errors = [];
+    const warnings = [];
+
+    const isText = v => typeof v === 'string' && v.trim() !== '';
+    const optionalText = (v, where, field) => {
+        if (v !== undefined && !isText(v)) errors.push(`${where}: "${field}" should be text.`);
+    };
+    const unknownFields = (obj, allowed, where) => {
+        for (const key of Object.keys(obj)) {
+            if (!allowed.includes(key)) {
+                errors.push(`${where}: unknown field "${key}" (allowed: ${allowed.join(', ')}). Typo?`);
+            }
+        }
+    };
+
+    // Bookshelf
+    if (!Array.isArray(shelves)) {
+        errors.push('accomplishments.js: `shelves` should be a list.');
+    } else {
+        shelves.forEach((shelf, s) => {
+            const shelfName = `Shelf ${s + 1}${isText(shelf?.label) ? ` ("${shelf.label}")` : ''}`;
+            if (!shelf || typeof shelf !== 'object') {
+                errors.push(`${shelfName}: should be { label, books }.`);
+                return;
+            }
+            unknownFields(shelf, SHELF_FIELDS, shelfName);
+            if (!isText(shelf.label)) errors.push(`${shelfName}: needs a "label".`);
+            if (!Array.isArray(shelf.books)) {
+                errors.push(`${shelfName}: "books" should be a list.`);
+                return;
+            }
+            if (shelf.books.length === 0) warnings.push(`${shelfName}: has no books, so it will be an empty shelf.`);
+
+            const spines = new Set();
+            shelf.books.forEach((book, b) => {
+                const where = `${shelfName}, book ${b + 1}${isText(book?.spine) ? ` ("${book.spine}")` : ''}`;
+                if (!book || typeof book !== 'object') {
+                    errors.push(`${where}: should be an object like { spine, title, ... }.`);
+                    return;
+                }
+                unknownFields(book, BOOK_FIELDS, where);
+
+                if (!isText(book.spine)) errors.push(`${where}: needs a "spine" title.`);
+                if (!isText(book.title)) errors.push(`${where}: needs a "title".`);
+                if (book.kind !== undefined && !bookKinds[book.kind]) {
+                    errors.push(`${where}: "kind" is "${book.kind}"; use one of ${Object.keys(bookKinds).join(', ')}.`);
+                }
+                if (book.size !== undefined && ![1, 2, 3].includes(book.size)) {
+                    errors.push(`${where}: "size" should be 1, 2 or 3.`);
+                }
+                for (const field of ['problem', 'built', 'result', 'ai']) optionalText(book[field], where, field);
+                if (book.tags !== undefined && !(Array.isArray(book.tags) && book.tags.every(isText))) {
+                    errors.push(`${where}: "tags" should be a list of text, like ['AWS', 'Python'].`);
+                }
+
+                if (isText(book.spine)) {
+                    if (spines.has(book.spine)) errors.push(`${where}: another book on this shelf has the same spine.`);
+                    spines.add(book.spine);
+                    if (book.spine.length > LONG_SPINE) {
+                        warnings.push(`${where}: spine is ${book.spine.length} characters; it will fit, but the book gets tall.`);
+                    }
+                }
+                if (book.kind === undefined) warnings.push(`${where}: no "kind", so it shows as 'hand'.`);
+                if (!book.problem && !book.built && !book.result) {
+                    warnings.push(`${where}: has no problem, built or result text, so the open book is empty.`);
+                }
+                if (book.kind === 'arc' && !book.ai) {
+                    warnings.push(`${where}: kind is 'arc' but there is no "ai" text for the AI chapter.`);
+                }
+            });
+        });
+    }
+
+    // Timeline
+    if (!Array.isArray(profile?.career)) {
+        errors.push('profile.js: `career` should be a list.');
+    } else {
+        profile.career.forEach((entry, i) => {
+            const where = `Timeline entry ${i + 1}${isText(entry?.title) ? ` ("${entry.title}")` : ''}`;
+            if (!entry || typeof entry !== 'object') {
+                errors.push(`${where}: should be { year, title, org, detail }.`);
+                return;
+            }
+            unknownFields(entry, CAREER_FIELDS, where);
+            if (!Number.isInteger(entry.year)) errors.push(`${where}: "year" should be a number, like 2022.`);
+            if (!isText(entry.title)) errors.push(`${where}: needs a "title".`);
+            optionalText(entry.org, where, 'org');
+            optionalText(entry.detail, where, 'detail');
+        });
+    }
+
+    return { errors, warnings };
+}

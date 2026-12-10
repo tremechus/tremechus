@@ -16,7 +16,7 @@ import React, { useEffect, useRef } from 'react';
  */
 
 // Components whose corners can spark.
-const TARGETS = '.terminal, .profile-card, .panel-cta, .timeline-item, .year';
+const TARGETS = '.terminal, .profile-card, .panel-cta, .book, .timeline-item';
 
 const START_DELAY_MS = 2600; // let the intro animation finish first
 const MIN_GAP_MS = 3500;

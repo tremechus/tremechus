@@ -3,6 +3,7 @@ import Background from './backgrounds/Background';
 import TypedTitle from './components/TypedTitle';
 import TerminalPanel from './components/TerminalPanel';
 import ProfilePanel from './components/ProfilePanel';
+import Bookshelf from './components/Bookshelf';
 import Timeline from './components/Timeline';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { profile } from './data/profile';
@@ -30,7 +31,9 @@ function App() {
                     <ProfilePanel />
                 </div>
 
-                <Timeline repos={repos} />
+                <Bookshelf />
+
+                <Timeline />
             </main>
             <footer className="site-footer">
                 © {new Date().getFullYear()} {profile.name} ·{' '}
