@@ -29,7 +29,7 @@ export const profile = {
         'I build engineering teams and the systems they run on. ' +
         'For two decades I wrote the code myself; today I direct AI agents that write it, ' +
         'and I own the architecture, the review and the result. ' +
-        'At Reflex I took the platform from pre-launch to 50k+ active users. ' +
+        'At Reflex I took the platform from pre-launch to 500k users. ' +
         'Before that, eleven years at Mobiquity growing from Android platform lead to VP of Engineering.',
     focus: [
         'Engineering leadership',
@@ -55,7 +55,7 @@ export const profile = {
             year: 2022,
             title: 'Head of Engineering',
             org: 'Reflex, Inc. · 2022 – present',
-            detail: 'Architected and built the platform from pre-launch to 50k+ active users, including the payments core.',
+            detail: 'Architected and built the platform from pre-launch to 500k users, including the payments core.',
         },
         {
             year: 2017,

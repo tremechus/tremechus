@@ -37,8 +37,8 @@ export const shelves = [
         label: 'Reflex · 2022 – present',
         books: [
             {
-                spine: '0 → 50k users',
-                title: 'Pre-launch to 50k+ active users',
+                spine: '0 → 500k users',
+                title: 'Pre-launch to 500k users',
                 kind: 'hand',
                 size: 3,
                 problem:
@@ -46,19 +46,23 @@ export const shelves = [
                 built:
                     'Built the engineering function from the ground up: hired and led a lean team of six, ' +
                     'set the architecture, and wrote much of the code myself.',
-                result: 'Scaled the platform from pre-launch to 50k+ active users.',
+                result: 'Scaled the platform from pre-launch to 500k users.',
                 tags: ['Leadership', 'Hiring', 'Architecture'],
             },
             {
-                spine: '40x queue',
-                title: 'Scheduled messaging, then 40x throughput',
+                spine: '10x+ queue',
+                title: 'Scheduled messaging, then 10x+ throughput',
                 kind: 'arc',
                 size: 3,
                 problem:
                     'The product needed messages sent at the right time, to the right people, across several channels.',
                 built:
                     'Designed and built a scheduled message queue with flexible, event-driven, multi-channel delivery.',
-                result: 'Later tuned it to 40x its original throughput.',
+                result:
+                    'More than an order of magnitude more throughput: from about 7k to over 100k messages a minute, ' +
+                    'handling 20 million messages on a peak traffic day with room to expand. Load testing on a ' +
+                    'production-equivalent environment reached 40x without finding the ceiling, and it scales ' +
+                    'further horizontally.',
                 ai:
                     'The tuning was done in collaboration with AI: I directed the work, ' +
                     'validated every change and kept the delivery guarantees intact.',

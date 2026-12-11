@@ -21,7 +21,7 @@ The build runs it too.
 
 ## Writing books
 
-- `spine`: short, under ~18 characters ("40x queue", "0 → 50k users").
+- `spine`: short, under ~18 characters ("10x+ queue", "0 → 500k users").
   Long spines still fit (the book grows taller) but look odd.
 - `kind`: `hand` = built by hand (green), `ai` = AI-amplified (blue),
   `arc` = built by hand, then amplified with AI (green-to-blue). An `arc` book
