@@ -18,7 +18,6 @@ const initials = name =>
 const ProfilePanel = () => (
     <section id="professional" className="panel panel-professional" aria-labelledby="professional-title">
         <header className="panel-header">
-            <p className="panel-kicker">professional</p>
             <h2 id="professional-title">Business &amp; Connect</h2>
         </header>
 

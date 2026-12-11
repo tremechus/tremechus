@@ -15,11 +15,6 @@ function App() {
             <main className="page">
                 <header className="hero">
                     <TypedTitle text={profile.handle} className="hero-title" />
-                    <p className="hero-sub">
-                        <span className="sub-personal">personal</span>
-                        <span className="sub-link" aria-hidden="true" />
-                        <span className="sub-professional">professional</span>
-                    </p>
                 </header>
 
                 <div className="panels">

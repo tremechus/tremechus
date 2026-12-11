@@ -97,34 +97,6 @@ a {
     }
 }
 
-.hero-sub {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 20px 0 0;
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    opacity: 0;
-    animation: fadeUp 0.8s ease-out 1.8s forwards;
-}
-
-.sub-personal {
-    color: var(--green);
-}
-
-.sub-professional {
-    color: var(--blue);
-}
-
-.sub-link {
-    width: 64px;
-    height: 1px;
-    background: linear-gradient(90deg, var(--green), var(--blue));
-    box-shadow: 0 0 8px rgba(var(--blue-rgb), 0.6);
-}
-
 /* ---------- Panels ---------- */
 
 .panels {
@@ -158,22 +130,6 @@ a {
     font-size: 1.5rem;
     font-weight: 400;
     letter-spacing: 0.02em;
-}
-
-.panel-kicker {
-    margin: 0 0 4px;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-}
-
-.panel-personal .panel-kicker {
-    color: var(--green);
-}
-
-.panel-professional .panel-kicker {
-    color: var(--blue);
 }
 
 .panel-cta {
@@ -1153,7 +1109,6 @@ a {
         animation: none;
     }
 
-    .hero-sub,
     .panels,
     .shelf-section,
     .timeline-section,

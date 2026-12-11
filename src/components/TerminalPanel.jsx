@@ -132,7 +132,6 @@ const TerminalPanel = () => {
     return (
         <section className="panel panel-personal" aria-labelledby="personal-title">
             <header className="panel-header">
-                <p className="panel-kicker">personal</p>
                 <h2 id="personal-title">Code &amp; Create</h2>
             </header>
 
