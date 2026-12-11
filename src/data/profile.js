@@ -12,11 +12,39 @@ export const profile = {
         user: 'tremechus',
         url: 'https://github.com/tremechus',
         joined: 2011,
-        // Repos to leave off the site entirely.
-        hidden: ['sqlboa', 'boaconnector_android', 'tremechus'],
-        // Fill in descriptions for repos that don't have one on GitHub.
-        descriptions: {},
     },
+
+    // Tech and skills, shown in the terminal panel (`cat stack.txt`).
+    // From the resume's skills section. Each group is { label, items }.
+    stack: [
+        { label: 'Languages', items: ['Python', 'TypeScript', 'JavaScript', 'Java', 'SQL', 'Bash'] },
+        { label: 'Frontend and Mobile', items: ['React', 'React Native', 'Android (Native SDK)', 'HTML5/CSS3'] },
+        {
+            label: 'Backend and Cloud',
+            items: [
+                'AWS (ECS, EC2, S3, Fargate, CloudWatch)',
+                'Django',
+                'PostgreSQL',
+                'Heroku',
+                'RESTful APIs',
+                'GraphQL',
+                'Microservices',
+            ],
+        },
+        {
+            label: 'Architecture and Practice',
+            items: [
+                'Distributed Systems',
+                'System Design',
+                'SDLC',
+                'Performance Tuning',
+                'Scalability',
+                'CI/CD',
+                'DevSecOps',
+            ],
+        },
+        { label: 'Dev Tools and AI', items: ['Claude', 'Cursor', 'GitHub Copilot', 'Git', 'Docker', 'Ollama'] },
+    ],
 
     linkedin: {
         url: 'https://www.linkedin.com/in/tcroft-linked/',

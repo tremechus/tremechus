@@ -105,5 +105,23 @@ export function checkContent() {
         });
     }
 
+    // Tech and skills (terminal panel)
+    if (!Array.isArray(profile?.stack)) {
+        errors.push('profile.js: `stack` should be a list of { label, items }.');
+    } else {
+        profile.stack.forEach((group, i) => {
+            const where = `Stack group ${i + 1}${isText(group?.label) ? ` ("${group.label}")` : ''}`;
+            if (!group || typeof group !== 'object') {
+                errors.push(`${where}: should be { label, items }.`);
+                return;
+            }
+            unknownFields(group, ['label', 'items'], where);
+            if (!isText(group.label)) errors.push(`${where}: needs a "label".`);
+            if (!(Array.isArray(group.items) && group.items.length && group.items.every(isText))) {
+                errors.push(`${where}: "items" should be a list of text, like ['Python', 'SQL'].`);
+            }
+        });
+    }
+
     return { errors, warnings };
 }

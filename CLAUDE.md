@@ -12,8 +12,9 @@ components.
   list of `{ label, books }`; each book is one accomplishment. The template and
   field notes are at the top of the file. `bookKinds` holds the legend and
   labels for the three kinds of book.
-- `src/data/profile.js`: name, headline, bio, focus areas, links, hidden GitHub
-  repos, and `career` (the Timeline section, sorted by year on the page).
+- `src/data/profile.js`: name, headline, bio, focus areas, links, `stack`
+  (tech and skills shown in the terminal panel, from the resume's skills
+  section), and `career` (the Timeline section, sorted by year on the page).
 
 After any content change, run `npm run check`. It fails on unknown fields,
 missing `spine`/`title`, bad `kind` or `size`, and duplicate spines on a shelf.
@@ -40,6 +41,9 @@ The build runs it too.
 
 ## Code map
 
+- `src/components/TerminalPanel.jsx`: the personal-side terminal. Opens with
+  `cat stack.txt`; `books` lists the accomplishments and `open <n|name>` opens
+  one on the shelf (via `src/components/books.js`).
 - `src/components/Bookshelf.jsx`: shelves, spines, and the open/close animation
   (timings are constants at the top).
 - `src/components/Timeline.jsx`: the Timeline section.

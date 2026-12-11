@@ -5,13 +5,10 @@ import TerminalPanel from './components/TerminalPanel';
 import ProfilePanel from './components/ProfilePanel';
 import Bookshelf from './components/Bookshelf';
 import Timeline from './components/Timeline';
-import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { profile } from './data/profile';
 import './styles/App.css';
 
 function App() {
-    const { repos, live } = useGitHubRepos();
-
     return (
         <>
             <Background name={profile.background} />
@@ -26,7 +23,7 @@ function App() {
                 </header>
 
                 <div className="panels">
-                    <TerminalPanel repos={repos} live={live} />
+                    <TerminalPanel />
                     <div className="seam" aria-hidden="true" />
                     <ProfilePanel />
                 </div>

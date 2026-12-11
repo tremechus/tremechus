@@ -327,61 +327,67 @@ a {
     margin: 0;
 }
 
-.repo-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     white-space: normal;
 }
 
-.repo {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px 12px;
-    margin: 0 -8px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    text-decoration: none;
-    transition: background 0.15s;
-}
-
-.repo:hover,
-.repo:focus-visible {
-    background: rgba(var(--green-rgb), 0.08);
-}
-
-.repo-name {
-    color: #fff;
-    font-weight: 600;
-}
-
-.repo:hover .repo-name {
+.stack-label {
     color: var(--green);
 }
 
-.repo-meta {
+.stack-items {
     display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--fg);
+}
+
+.term-books {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: normal;
+}
+
+.term-book {
+    display: grid;
+    grid-template-columns: 2.2em 1fr auto;
     gap: 12px;
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.term-book:hover,
+.term-book:focus-visible {
+    background: rgba(var(--green-rgb), 0.08);
+}
+
+.term-book:hover .term-book-spine {
+    color: var(--green);
+}
+
+.term-book-num,
+.term-book-shelf {
     color: var(--muted);
+}
+
+.term-book-shelf {
     font-size: 0.75rem;
-}
-
-.repo-lang {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.lang-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-}
-
-.repo-desc {
-    grid-column: 1 / -1;
-    color: var(--muted);
-    font-size: 0.8rem;
 }
 
 /* ---------- Profile ---------- */

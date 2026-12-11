@@ -14,7 +14,8 @@ npm run check     # check the content files for mistakes
 
 ## Customising
 
-- `src/data/profile.js`: bio, links, hidden repos and the Timeline entries.
+- `src/data/profile.js`: bio, links, tech and skills (the terminal panel) and
+  the Timeline entries.
 - `src/data/accomplishments.js`: the Accomplishments bookshelf.
 
 Both files start with a copy-paste template. To add a book, copy the template

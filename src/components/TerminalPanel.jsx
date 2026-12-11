@@ -1,61 +1,67 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { profile } from '../data/profile';
+import { allBooks, openBook } from './books';
 
-const LANGUAGE_COLORS = {
-    JavaScript: '#f1e05a',
-    TypeScript: '#3178c6',
-    Python: '#3572a5',
-    Java: '#b07219',
-    HTML: '#e34c26',
-    CSS: '#663399',
-    Go: '#00add8',
-    Rust: '#dea584',
-};
-
-const LS = Symbol('ls');
 const PROMPT = `${profile.handle}@github:~$`;
 
-const formatDate = iso =>
-    new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+// Commands whose output is a component, not text.
+const STACK = Symbol('stack');
+const BOOKS = Symbol('books');
 
-const RepoList = ({ repos }) => (
-    <ul className="repo-list">
-        {repos.map(repo => (
-            <li key={repo.name}>
-                <a href={repo.url} target="_blank" rel="noopener noreferrer" className="repo">
-                    <span className="repo-name">{repo.name}/</span>
-                    <span className="repo-meta">
-                        {repo.language && (
-                            <span className="repo-lang">
-                                <span
-                                    className="lang-dot"
-                                    style={{ background: LANGUAGE_COLORS[repo.language] || '#8b949e' }}
-                                />
-                                {repo.language}
-                            </span>
-                        )}
-                        <time dateTime={repo.pushed}>{formatDate(repo.pushed)}</time>
-                    </span>
-                    {repo.description && <span className="repo-desc">{repo.description}</span>}
-                </a>
+const Stack = () => (
+    <div className="stack">
+        {profile.stack.map(group => (
+            <div key={group.label} className="stack-group">
+                <div className="stack-label"># {group.label}</div>
+                <ul className="stack-items">
+                    {group.items.map(item => (
+                        <li key={item}>{item}</li>
+                    ))}
+                </ul>
+            </div>
+        ))}
+    </div>
+);
+
+const Books = () => (
+    <ol className="term-books">
+        {allBooks.map(({ id, book, shelf }, n) => (
+            <li key={id}>
+                <button type="button" className="term-book" onClick={() => openBook(id)}>
+                    <span className="term-book-num">{n + 1}</span>
+                    <span className="term-book-spine">{book.spine || book.title}</span>
+                    <span className="term-book-shelf">{shelf.split(' · ')[0]}</span>
+                </button>
             </li>
         ))}
-    </ul>
+    </ol>
 );
 
 const HELP = [
-    ['ls', 'list projects'],
-    ['open <project>', 'open a project on GitHub'],
+    ['stack', 'languages, platforms and tools'],
+    ['books', 'list the accomplishments'],
+    ['open <book>', 'open a book by number or name'],
     ['whoami', 'who is this'],
     ['github', 'open my GitHub profile'],
     ['linkedin', 'switch to the professional side'],
     ['clear', 'clear the screen'],
 ];
 
-const TerminalPanel = ({ repos, live }) => {
-    // `ls` entries render from the current repo list, so they update in place
-    // when live data replaces the bundled snapshot.
-    const [history, setHistory] = useState([{ id: 0, command: 'ls -t projects/', ls: true }]);
+// `open 3`, `open payments`, `open "0 → 500k users"`: number, or any part of
+// the spine or title.
+const findBook = arg => {
+    const q = arg.trim().toLowerCase().replace(/^["']|["']$/g, '');
+    if (!q) return null;
+    if (/^\d+$/.test(q)) return allBooks[Number(q) - 1] || null;
+    return (
+        allBooks.find(({ book }) => (book.spine || '').toLowerCase() === q) ||
+        allBooks.find(({ book }) => `${book.spine || ''} ${book.title}`.toLowerCase().includes(q)) ||
+        null
+    );
+};
+
+const TerminalPanel = () => {
+    const [history, setHistory] = useState([{ id: 0, command: 'cat stack.txt', output: STACK }]);
     const [input, setInput] = useState('');
     const nextId = useRef(1);
     const screenRef = useRef(null);
@@ -83,16 +89,20 @@ const TerminalPanel = ({ repos, live }) => {
                         ))}
                     </dl>
                 );
+            case 'stack':
+            case 'cat':
+                return cmd === 'cat' && arg && arg !== 'stack.txt' ? `cat: ${arg}: no such file` : STACK;
+            case 'books':
             case 'ls':
-                return LS;
+                return BOOKS;
+            case 'open': {
+                const found = findBook(arg);
+                if (!found) return `open: no such book: ${arg || '(none)'}. try 'books'`;
+                openBook(found.id);
+                return `opening "${found.book.title}"…`;
+            }
             case 'whoami':
                 return `${profile.handle} — the personal side of ${profile.name}. On GitHub since ${profile.github.joined}.`;
-            case 'open': {
-                const repo = repos.find(r => r.name.toLowerCase() === arg.toLowerCase());
-                if (!repo) return `open: no such project: ${arg || '(none)'}`;
-                window.open(repo.url, '_blank', 'noopener');
-                return `opening ${repo.name}…`;
-            }
             case 'github':
                 window.open(profile.github.url, '_blank', 'noopener');
                 return `opening ${profile.github.url}…`;
@@ -114,12 +124,10 @@ const TerminalPanel = ({ repos, live }) => {
             setHistory([]);
             return;
         }
-        const output = run(command);
-        setHistory(h => [
-            ...h,
-            output === LS ? { id: nextId.current++, command, ls: true } : { id: nextId.current++, command, output },
-        ]);
+        setHistory(h => [...h, { id: nextId.current++, command, output: run(command) }]);
     };
+
+    const render = output => (output === STACK ? <Stack /> : output === BOOKS ? <Books /> : output);
 
     return (
         <section className="panel panel-personal" aria-labelledby="personal-title">
@@ -133,7 +141,7 @@ const TerminalPanel = ({ repos, live }) => {
                     <span className="dot" />
                     <span className="dot" />
                     <span className="dot" />
-                    <span className="terminal-title">~/projects{live ? '' : ' (cached)'}</span>
+                    <span className="terminal-title">~/about</span>
                 </div>
                 <div className="terminal-screen" ref={screenRef} aria-live="polite">
                     {history.map(entry => (
@@ -141,9 +149,7 @@ const TerminalPanel = ({ repos, live }) => {
                             <div className="term-line">
                                 <span className="prompt">{PROMPT}</span> {entry.command}
                             </div>
-                            {(entry.ls || entry.output) && (
-                                <div className="term-output">{entry.ls ? <RepoList repos={repos} /> : entry.output}</div>
-                            )}
+                            {entry.output && <div className="term-output">{render(entry.output)}</div>}
                         </div>
                     ))}
                     <form className="term-line term-input-line" onSubmit={onSubmit}>

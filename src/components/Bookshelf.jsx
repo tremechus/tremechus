@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { shelves, bookKinds } from '../data/accomplishments';
+import { bookId } from './books';
 
 // Spine heights cycle through these so a shelf looks hand-stacked, not uniform.
 const HEIGHTS = [212, 192, 226, 200, 184, 218, 196];
@@ -94,7 +95,7 @@ const Bookshelf = () => {
             </header>
 
             <div className="bookcase">
-                {shelves.map(shelf => (
+                {shelves.map((shelf, s) => (
                     <div key={shelf.label} className="shelf">
                         <h3 className="shelf-label">{shelf.label}</h3>
                         <ul className="shelf-books">
@@ -107,6 +108,7 @@ const Bookshelf = () => {
                                         }`}
                                         style={{ '--h': `${spineHeight(spineOf(book), i)}px` }}
                                         onClick={e => pull(book, e.currentTarget)}
+                                        data-book={bookId(s, i)}
                                         aria-haspopup="dialog"
                                         aria-label={`${book.title}. ${kindLabel(book)}.`}
                                     >
