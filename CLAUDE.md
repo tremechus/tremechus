@@ -5,13 +5,17 @@ push to `main`. See README.md for commands.
 
 ## Where content lives
 
-All words on the page come from two data files. Change content there, not in
+All words on the page come from the data files in `src/data/`. Change content there, not in
 components.
 
 - `src/data/accomplishments.js`: the Accomplishments bookshelf. `shelves` is a
   list of `{ label, books }`; each book is one accomplishment. The template and
   field notes are at the top of the file. `bookKinds` holds the legend and
   labels for the three kinds of book.
+- `src/data/terminal.js`: the terminal's pretend files. `ls` lists them,
+  `ls -a` adds hidden ones (easter eggs), `cat <file>` prints one. A file has
+  `text`, or `show` for a built-in view (`stack`, `bio`, `barcode`). Also the
+  `startup` command and `jokes` (replies to commands like `sudo`).
 - `src/data/profile.js`: name, headline, bio, focus areas, links, `stack`
   (tech and skills shown in the terminal panel, from the resume's skills
   section), and `career` (the Timeline section, sorted by year on the page).
@@ -41,9 +45,8 @@ The build runs it too.
 
 ## Code map
 
-- `src/components/TerminalPanel.jsx`: the personal-side terminal. Opens with
-  `cat stack.txt`; `books` lists the accomplishments and `open <n|name>` opens
-  one on the shelf (via `src/components/books.js`).
+- `src/components/TerminalPanel.jsx`: the terminal: commands, and the
+  `stack`, `bio` and `barcode` views (the barcode is real, scannable Code 39).
 - `src/components/Bookshelf.jsx`: shelves, spines, and the open/close animation
   (timings are constants at the top).
 - `src/components/Timeline.jsx`: the Timeline section.

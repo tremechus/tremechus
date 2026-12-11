@@ -7,11 +7,14 @@
 
 import { shelves, bookKinds } from './accomplishments.js';
 import { profile } from './profile.js';
+import { files, startup, jokes } from './terminal.js';
 
 const BOOK_FIELDS = ['spine', 'title', 'kind', 'size', 'problem', 'built', 'result', 'ai', 'tags'];
 const SHELF_FIELDS = ['label', 'books'];
 const CAREER_FIELDS = ['year', 'title', 'org', 'detail'];
 const LONG_SPINE = 22;
+const FILE_FIELDS = ['name', 'hidden', 'text', 'show'];
+const FILE_VIEWS = ['stack', 'bio', 'barcode'];
 
 export function checkContent() {
     const errors = [];
@@ -121,6 +124,41 @@ export function checkContent() {
                 errors.push(`${where}: "items" should be a list of text, like ['Python', 'SQL'].`);
             }
         });
+    }
+
+    // Terminal files
+    if (!Array.isArray(files)) {
+        errors.push('terminal.js: `files` should be a list.');
+    } else {
+        const names = new Set();
+        files.forEach((file, i) => {
+            const where = `Terminal file ${i + 1}${isText(file?.name) ? ` ("${file.name}")` : ''}`;
+            if (!file || typeof file !== 'object') {
+                errors.push(`${where}: should be { name, text } or { name, show }.`);
+                return;
+            }
+            unknownFields(file, FILE_FIELDS, where);
+            if (!isText(file.name) || /\s/.test(file.name)) errors.push(`${where}: needs a "name" with no spaces.`);
+            if (names.has(file.name)) errors.push(`${where}: another file has the same name.`);
+            names.add(file.name);
+            if (file.hidden !== undefined && typeof file.hidden !== 'boolean') {
+                errors.push(`${where}: "hidden" should be true or false.`);
+            }
+            if (file.show !== undefined && !FILE_VIEWS.includes(file.show)) {
+                errors.push(`${where}: "show" should be one of ${FILE_VIEWS.join(', ')}.`);
+            }
+            if (file.show === undefined && !isText(file.text)) errors.push(`${where}: needs "text" or "show".`);
+            if (file.show === 'barcode' && !(isText(file.text) && /^[0-9A-Za-z. -]+$/.test(file.text))) {
+                errors.push(`${where}: a barcode's "text" can only use letters, digits, spaces, '-' and '.'.`);
+            }
+            if (file.hidden && !file.name?.startsWith('.')) {
+                warnings.push(`${where}: hidden files usually start with '.'.`);
+            }
+        });
+    }
+    if (!isText(startup)) errors.push("terminal.js: `startup` should be a command, like 'cat stack.txt'.");
+    if (!jokes || typeof jokes !== 'object' || !Object.values(jokes).every(isText)) {
+        errors.push('terminal.js: `jokes` should map commands to reply text.');
     }
 
     return { errors, warnings };

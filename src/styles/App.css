@@ -304,46 +304,57 @@ a {
     color: var(--fg);
 }
 
-.term-books {
+.term-ls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 24px;
     margin: 0;
     padding: 0;
     list-style: none;
+    color: var(--fg);
     white-space: normal;
 }
 
-.term-book {
-    display: grid;
-    grid-template-columns: 2.2em 1fr auto;
-    gap: 12px;
-    width: calc(100% + 16px);
-    margin: 0 -8px;
-    padding: 3px 8px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--fg);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.term-book:hover,
-.term-book:focus-visible {
-    background: rgba(var(--green-rgb), 0.08);
-}
-
-.term-book:hover .term-book-spine {
-    color: var(--green);
-}
-
-.term-book-num,
-.term-book-shelf {
+.term-ls .is-hidden {
     color: var(--muted);
 }
 
-.term-book-shelf {
+/* Dark bars on a light card with quiet zones, so a phone can scan it. */
+.barcode {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin: 4px 0 0;
+    padding: 14px 24px 10px;
+    border-radius: 4px;
+    background: #f2f5f3;
+    overflow-x: auto;
+}
+
+.barcode-bars {
+    display: flex;
+    height: 64px;
+}
+
+.barcode-bars span {
+    flex: none;
+    width: 2px;
+}
+
+.barcode-bars .wide {
+    width: 6px;
+}
+
+.barcode-bars .bar {
+    background: #0a0e0c;
+}
+
+.barcode figcaption {
     font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: #0a0e0c;
 }
 
 /* ---------- Profile ---------- */

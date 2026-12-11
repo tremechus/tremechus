@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { profile } from '../data/profile';
-import { allBooks, openBook } from './books';
+import { files, startup, jokes } from '../data/terminal';
 
 const PROMPT = `${profile.handle}@github:~$`;
-
-// Commands whose output is a component, not text.
-const STACK = Symbol('stack');
-const BOOKS = Symbol('books');
 
 const Stack = () => (
     <div className="stack">
@@ -23,45 +19,109 @@ const Stack = () => (
     </div>
 );
 
-const Books = () => (
-    <ol className="term-books">
-        {allBooks.map(({ id, book, shelf }, n) => (
-            <li key={id}>
-                <button type="button" className="term-book" onClick={() => openBook(id)}>
-                    <span className="term-book-num">{n + 1}</span>
-                    <span className="term-book-spine">{book.spine || book.title}</span>
-                    <span className="term-book-shelf">{shelf.split(' · ')[0]}</span>
-                </button>
-            </li>
-        ))}
-    </ol>
-);
+// Code 39: each character is 9 elements (bar, space, bar, ...), three of them
+// wide. Every barcode starts and ends with '*'.
+const CODE39 = {
+    0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn', 4: 'nnnwwnnnw',
+    5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw', 8: 'wnnwnnwnn', 9: 'nnwwnnwnn',
+    A: 'wnnnnwnnw', B: 'nnwnnwnnw', C: 'wnwnnwnnn', D: 'nnnnwwnnw', E: 'wnnnwwnnn',
+    F: 'nnwnwwnnn', G: 'nnnnnwwnw', H: 'wnnnnwwnn', I: 'nnwnnwwnn', J: 'nnnnwwwnn',
+    K: 'wnnnnnnww', L: 'nnwnnnnww', M: 'wnwnnnnwn', N: 'nnnnwnnww', O: 'wnnnwnnwn',
+    P: 'nnwnwnnwn', Q: 'nnnnnnwww', R: 'wnnnnnwwn', S: 'nnwnnnwwn', T: 'nnnnwnwwn',
+    U: 'wwnnnnnnw', V: 'nwwnnnnnw', W: 'wwwnnnnnn', X: 'nwnnwnnnw', Y: 'wwnnwnnnn',
+    Z: 'nwwnwnnnn', '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '*': 'nwnnwnwnn',
+};
 
-const HELP = [
-    ['stack', 'languages, platforms and tools'],
-    ['books', 'list the accomplishments'],
-    ['open <book>', 'open a book by number or name'],
-    ['whoami', 'who is this'],
-    ['github', 'open my GitHub profile'],
-    ['linkedin', 'switch to the professional side'],
-    ['clear', 'clear the screen'],
-];
-
-// `open 3`, `open payments`, `open "0 → 500k users"`: number, or any part of
-// the spine or title.
-const findBook = arg => {
-    const q = arg.trim().toLowerCase().replace(/^["']|["']$/g, '');
-    if (!q) return null;
-    if (/^\d+$/.test(q)) return allBooks[Number(q) - 1] || null;
+const Barcode = ({ text }) => {
+    const value = text.toUpperCase().replace(/[^0-9A-Z. -]/g, '');
+    const bars = [];
+    [...`*${value}*`].forEach((ch, c) => {
+        [...CODE39[ch]].forEach((width, i) => {
+            bars.push({ bar: i % 2 === 0, wide: width === 'w', key: `${c}-${i}` });
+        });
+        bars.push({ bar: false, wide: false, key: `${c}-gap` }); // gap between characters
+    });
+    bars.pop();
     return (
-        allBooks.find(({ book }) => (book.spine || '').toLowerCase() === q) ||
-        allBooks.find(({ book }) => `${book.spine || ''} ${book.title}`.toLowerCase().includes(q)) ||
-        null
+        <figure className="barcode">
+            <div className="barcode-bars" role="img" aria-label={`Code 39 barcode reading ${value}`}>
+                {bars.map(({ bar, wide, key }) => (
+                    <span key={key} className={`${bar ? 'bar' : 'space'}${wide ? ' wide' : ''}`} />
+                ))}
+            </div>
+            <figcaption>{value}</figcaption>
+        </figure>
     );
 };
 
+const showFile = file => {
+    if (file.show === 'stack') return <Stack />;
+    if (file.show === 'bio') return profile.bio;
+    if (file.show === 'barcode') return <Barcode text={file.text} />;
+    return file.text;
+};
+
+const findFile = name => files.find(f => f.name === name.replace(/^\.\//, ''));
+
+const HELP = [
+    ['ls', 'list files'],
+    ['cat <file>', 'print a file'],
+    ['whoami', 'who is this'],
+    ['github', 'open my GitHub profile'],
+    ['linkedin', 'open my LinkedIn profile'],
+    ['clear', 'clear the screen'],
+];
+
+const run = raw => {
+    const [cmd, ...args] = raw.trim().split(/\s+/);
+    const arg = args.join(' ');
+    switch (cmd) {
+        case '':
+            return null;
+        case 'help':
+            return (
+                <dl className="term-help">
+                    {HELP.map(([c, d]) => (
+                        <React.Fragment key={c}>
+                            <dt>{c}</dt>
+                            <dd>{d}</dd>
+                        </React.Fragment>
+                    ))}
+                </dl>
+            );
+        case 'ls': {
+            const all = args.some(a => /^-\w*a/.test(a));
+            const shown = files.filter(f => all || !f.hidden);
+            return (
+                <ul className="term-ls">
+                    {shown.map(f => (
+                        <li key={f.name} className={f.hidden ? 'is-hidden' : ''}>
+                            {f.name}
+                        </li>
+                    ))}
+                </ul>
+            );
+        }
+        case 'cat': {
+            if (!arg) return 'cat: which file? try ls';
+            const file = findFile(arg);
+            return file ? showFile(file) : `cat: ${arg}: no such file`;
+        }
+        case 'whoami':
+            return `${profile.name}. ${profile.headline}. Writing code since 1998; on GitHub since ${profile.github.joined}.`;
+        case 'github':
+            window.open(profile.github.url, '_blank', 'noopener');
+            return `opening ${profile.github.url}…`;
+        case 'linkedin':
+            window.open(profile.linkedin.url, '_blank', 'noopener');
+            return `opening ${profile.linkedin.url}…`;
+        default:
+            return jokes[cmd] ?? `${cmd}: command not found. try 'help'`;
+    }
+};
+
 const TerminalPanel = () => {
-    const [history, setHistory] = useState([{ id: 0, command: 'cat stack.txt', output: STACK }]);
+    const [history, setHistory] = useState(() => [{ id: 0, command: startup, output: run(startup) }]);
     const [input, setInput] = useState('');
     const nextId = useRef(1);
     const screenRef = useRef(null);
@@ -71,50 +131,6 @@ const TerminalPanel = () => {
         const screen = screenRef.current;
         if (screen && history.length > 1) screen.scrollTop = screen.scrollHeight;
     }, [history]);
-
-    const run = raw => {
-        const [cmd, ...args] = raw.trim().split(/\s+/);
-        const arg = args.join(' ');
-        switch (cmd) {
-            case '':
-                return null;
-            case 'help':
-                return (
-                    <dl className="term-help">
-                        {HELP.map(([c, d]) => (
-                            <React.Fragment key={c}>
-                                <dt>{c}</dt>
-                                <dd>{d}</dd>
-                            </React.Fragment>
-                        ))}
-                    </dl>
-                );
-            case 'stack':
-            case 'cat':
-                return cmd === 'cat' && arg && arg !== 'stack.txt' ? `cat: ${arg}: no such file` : STACK;
-            case 'books':
-            case 'ls':
-                return BOOKS;
-            case 'open': {
-                const found = findBook(arg);
-                if (!found) return `open: no such book: ${arg || '(none)'}. try 'books'`;
-                openBook(found.id);
-                return `opening "${found.book.title}"…`;
-            }
-            case 'whoami':
-                return `${profile.handle} — the personal side of ${profile.name}. On GitHub since ${profile.github.joined}.`;
-            case 'github':
-                window.open(profile.github.url, '_blank', 'noopener');
-                return `opening ${profile.github.url}…`;
-            case 'linkedin':
-                document.getElementById('professional')?.scrollIntoView({ behavior: 'smooth' });
-                return 'see you on the other side →';
-            case 'sudo':
-                return 'nice try.';
-            default:
-                return `${cmd}: command not found. try 'help'`;
-        }
-    };
 
     const onSubmit = e => {
         e.preventDefault();
@@ -126,8 +142,6 @@ const TerminalPanel = () => {
         }
         setHistory(h => [...h, { id: nextId.current++, command, output: run(command) }]);
     };
-
-    const render = output => (output === STACK ? <Stack /> : output === BOOKS ? <Books /> : output);
 
     return (
         <section className="panel panel-personal" aria-labelledby="personal-title">
@@ -148,7 +162,7 @@ const TerminalPanel = () => {
                             <div className="term-line">
                                 <span className="prompt">{PROMPT}</span> {entry.command}
                             </div>
-                            {entry.output && <div className="term-output">{render(entry.output)}</div>}
+                            {entry.output && <div className="term-output">{entry.output}</div>}
                         </div>
                     ))}
                     <form className="term-line term-input-line" onSubmit={onSubmit}>

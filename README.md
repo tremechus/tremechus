@@ -17,8 +17,10 @@ npm run check     # check the content files for mistakes
 - `src/data/profile.js`: bio, links, tech and skills (the terminal panel) and
   the Timeline entries.
 - `src/data/accomplishments.js`: the Accomplishments bookshelf.
+- `src/data/terminal.js`: the terminal's files (`ls`, `cat`, hidden files for
+  `ls -a`) and joke replies.
 
-Both files start with a copy-paste template. To add a book, copy the template
+Each file starts with a copy-paste template. To add a book, copy the template
 into a shelf's `books` list and fill it in; only `spine` and `title` are
 required. `npm run check` catches typos and missing fields, runs before every
 build (so a broken entry can't deploy), and reports in the browser console
